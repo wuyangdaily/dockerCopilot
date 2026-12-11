@@ -4,8 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - dev
-      - latest
+      - main
 
 concurrency:
   group: docker-hub-${{ github.ref }}
@@ -70,21 +69,12 @@ jobs:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
         run: |
           version="$(cat version)"
-          if [ "${GITHUB_REF_NAME}" = "latest" ]; then
-            {
-              echo "tags<<EOF"
-              echo "${DOCKER_USERNAME}/dockercopilot:latest"
-              echo "${DOCKER_USERNAME}/dockercopilot:v${version}"
-              echo "EOF"
-            } >> "$GITHUB_OUTPUT"
-          else
-            {
-              echo "tags<<EOF"
-              echo "${DOCKER_USERNAME}/dockercopilot:dev"
-              echo "${DOCKER_USERNAME}/dockercopilot:dev-${GITHUB_SHA::7}"
-              echo "EOF"
-            } >> "$GITHUB_OUTPUT"
-          fi
+          {
+            echo "tags<<EOF"
+            echo "${DOCKER_USERNAME}/dockercopilot:latest"
+            echo "${DOCKER_USERNAME}/dockercopilot:v${version}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3

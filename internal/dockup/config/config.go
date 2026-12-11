@@ -51,7 +51,7 @@ func Load() (Config, error) {
 		LocalName:        getenv("DOCKUP_NAME", "本机"),
 		DataPath:         getenv("DOCKUP_DATA", "/data/dockup.json"),
 		PublicURL:        strings.TrimRight(strings.TrimSpace(os.Getenv("DOCKUP_PUBLIC_URL")), "/"),
-		AgentImage:       getenv("DOCKUP_AGENT_IMAGE", "wuyangdaily/dockercopilot:dev"),
+		AgentImage:       getenv("DOCKUP_AGENT_IMAGE", "wuyangdaily/dockercopilot:latest"),
 	}
 	cfg.TelegramChatIDs = ParseChatIDs(cfg.TelegramChatID)
 	if len(cfg.TelegramChatIDs) > 0 {

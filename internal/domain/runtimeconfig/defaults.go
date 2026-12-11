@@ -37,7 +37,7 @@ func Default(secretKey string) Config {
 			"dockup_data_path":          "/data/dockup.json",
 			"dockup_local_name":         "本机",
 			"dockup_agents":             "",
-			"dockup_agent_image":        "wuyangdaily/dockercopilot:dev",
+			"dockup_agent_image":        "wuyangdaily/dockercopilot:latest",
 			"update_check_cron":         "*/30 * * * *",
 			"notify_on_update":          true,
 			"update_blacklist":          []string{},

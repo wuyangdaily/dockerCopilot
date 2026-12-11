@@ -62,7 +62,7 @@ func buildDockUPConfig(tg map[string]interface{}, getenv func(string) string) (d
 		LocalName:        firstNonEmpty(str("dockup_local_name"), getenv("DOCKUP_NAME"), "本机"),
 		DataPath:         firstNonEmpty(str("dockup_data_path"), getenv("DOCKUP_DATA"), "/data/dockup.json"),
 		PublicURL:        strings.TrimRight(firstNonEmpty(str("dockup_public_url"), getenv("DOCKUP_PUBLIC_URL")), "/"),
-		AgentImage:       firstNonEmpty(str("dockup_agent_image"), getenv("DOCKUP_AGENT_IMAGE"), "wuyangdaily/dockercopilot:dev"),
+		AgentImage:       firstNonEmpty(str("dockup_agent_image"), getenv("DOCKUP_AGENT_IMAGE"), "wuyangdaily/dockercopilot:latest"),
 		TimeZone:         firstNonEmpty(getenv("TZ"), "Asia/Shanghai"),
 	}
 

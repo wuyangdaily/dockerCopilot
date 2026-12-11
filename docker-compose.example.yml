@@ -1,6 +1,6 @@
 services:
   dockercopilot:
-    image: jaysherlock/dockercopilot:latest
+    image: wuyangdaily/dockercopilot:latest
     container_name: dockercopilot
     restart: unless-stopped
     privileged: true

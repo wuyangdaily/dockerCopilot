@@ -392,7 +392,7 @@ func (l *ConfigLogic) SaveConfig(req *types.BotConfigReq) (resp *types.Resp, err
 	cfg.Telegram["dockup_data_path"] = dockupString("dockupDataPath", req.DockupDataPath, "dockup_data_path", "/data/dockup.json")
 	cfg.Telegram["dockup_local_name"] = dockupString("dockupLocalName", req.DockupLocalName, "dockup_local_name", "本机")
 	cfg.Telegram["dockup_agents"] = dockupString("dockupAgents", req.DockupAgents, "dockup_agents", "")
-	cfg.Telegram["dockup_agent_image"] = dockupString("dockupAgentImage", req.DockupAgentImage, "dockup_agent_image", "wuyangdaily/dockercopilot:dev")
+	cfg.Telegram["dockup_agent_image"] = dockupString("dockupAgentImage", req.DockupAgentImage, "dockup_agent_image", "wuyangdaily/dockercopilot:latest")
 	if strings.TrimSpace(req.UpdateBlacklist) != "" {
 		cfg.Telegram["update_blacklist"] = blacklist.NormalizeLegacyStrings(splitLinesOrComma(req.UpdateBlacklist))
 	} else if _, ok := cfg.Telegram["update_blacklist"]; !ok {

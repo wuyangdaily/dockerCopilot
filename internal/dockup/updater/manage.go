@@ -380,7 +380,7 @@ func looksLikeAgentAddress(text string) bool {
 func (u *Updater) installCommand(pair config.PendingPair) string {
 	image := u.cfg.AgentImage
 	if image == "" {
-		image = "wuyangdaily/dockercopilot:dev"
+		image = "wuyangdaily/dockercopilot:latest"
 	}
 	center := u.cfg.PublicURL
 	if center == "" {

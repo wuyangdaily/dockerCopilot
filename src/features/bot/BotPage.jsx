@@ -38,7 +38,7 @@ export function Bot() {
     dockupDataPath: '/data/dockup.json',
     dockupLocalName: '本机',
     dockupAgents: '',
-    dockupAgentImage: 'wuyangdaily/dockercopilot:dev',
+    dockupAgentImage: 'wuyangdaily/dockercopilot:latest',
     updateBlacklist: '',
     autoCleanImages: false,
     cleanImagesCron: '3 2 * * *',
@@ -113,7 +113,7 @@ export function Bot() {
         dockupDataPath: telegram.dockup_data_path || '/data/dockup.json',
         dockupLocalName: telegram.dockup_local_name || '本机',
         dockupAgents: telegram.dockup_agents || '',
-        dockupAgentImage: telegram.dockup_agent_image || 'wuyangdaily/dockercopilot:dev',
+        dockupAgentImage: telegram.dockup_agent_image || 'wuyangdaily/dockercopilot:latest',
         updateBlacklist: Array.isArray(telegram.update_blacklist) ? telegram.update_blacklist.join('\n') : '',
         autoCleanImages: telegram.auto_clean_images ?? false,
         cleanImagesCron: telegram.clean_images_cron || prev.cleanImagesCron,
@@ -370,7 +370,7 @@ export function Bot() {
     dockupDataPath: config.dockupDataPath || '/data/dockup.json',
     dockupLocalName: config.dockupLocalName || '本机',
     dockupAgents: config.dockupAgents || '',
-    dockupAgentImage: config.dockupAgentImage || 'wuyangdaily/dockercopilot:dev',
+    dockupAgentImage: config.dockupAgentImage || 'wuyangdaily/dockercopilot:latest',
     updateBlacklist: config.updateBlacklist || '',
     autoCleanImages: !!config.autoCleanImages,
     cleanImagesCron: config.cleanImagesCron || '3 2 * * *',
@@ -428,7 +428,7 @@ export function Bot() {
       dockupDataPath: raw?.dockupDataPath ?? '/data/dockup.json',
       dockupLocalName: raw?.dockupLocalName ?? '本机',
       dockupAgents: raw?.dockupAgents ?? '',
-      dockupAgentImage: raw?.dockupAgentImage ?? 'wuyangdaily/dockercopilot:dev',
+      dockupAgentImage: raw?.dockupAgentImage ?? 'wuyangdaily/dockercopilot:latest',
       updateBlacklist: raw?.updateBlacklist ?? '',
       autoCleanImages: raw?.autoCleanImages ?? false,
       cleanImagesCron: raw?.cleanImagesCron ?? '3 2 * * *',
@@ -677,7 +677,7 @@ export function Bot() {
                   </div>
                 </Field>
                 <Field label="Agent 镜像（添加服务器命令）">
-                  <input type="text" value={config.dockupAgentImage} onChange={(e) => handleChange('dockupAgentImage', e.target.value)} placeholder="wuyangdaily/dockercopilot:dev" className={cn(inputClass, 'font-mono')} />
+                  <input type="text" value={config.dockupAgentImage} onChange={(e) => handleChange('dockupAgentImage', e.target.value)} placeholder="wuyangdaily/dockercopilot:latest" className={cn(inputClass, 'font-mono')} />
                 </Field>
                 <Field label="数据文件路径">
                   <input type="text" value={config.dockupDataPath} onChange={(e) => handleChange('dockupDataPath', e.target.value)} placeholder="/data/dockup.json" className={cn(inputClass, 'font-mono')} />

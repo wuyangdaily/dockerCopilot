@@ -26,8 +26,8 @@ func (c *Config) FillDefaults(defaults Config) {
 		c.Telegram = defaults.Telegram
 	} else {
 		fillMissingMapValues(c.Telegram, defaults.Telegram)
-		// 旧默认 Agent 镜像（上游 DockUP）迁移到本镜像的 dev 标签
-		if c.Telegram["dockup_agent_image"] == "ghcr.io/shui1iao/dockup:latest" {
+		// 旧默认 Agent 镜像（上游 DockUP / 本镜像 dev 标签）迁移到 latest 标签
+		if img := c.Telegram["dockup_agent_image"]; img == "ghcr.io/shui1iao/dockup:latest" || img == "wuyangdaily/dockercopilot:dev" {
 			c.Telegram["dockup_agent_image"] = defaults.Telegram["dockup_agent_image"]
 		}
 		// 检查间隔旧格式（"12h"/"30m"）迁移为纯小时数（"12"/"0.5"）

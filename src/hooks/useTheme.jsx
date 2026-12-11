@@ -89,7 +89,7 @@ export function ThemeProvider({ children }) {
           dockupDataPath: telegram.dockup_data_path || '/data/dockup.json',
           dockupLocalName: telegram.dockup_local_name || '本机',
           dockupAgents: telegram.dockup_agents || '',
-          dockupAgentImage: telegram.dockup_agent_image || 'wuyangdaily/dockercopilot:dev',
+          dockupAgentImage: telegram.dockup_agent_image || 'wuyangdaily/dockercopilot:latest',
           updateBlacklist: Array.isArray(telegram.update_blacklist) ? telegram.update_blacklist.join('\n') : '',
           autoCleanImages: telegram.auto_clean_images ?? false,
           cleanImagesCron: telegram.clean_images_cron || '3 2 * * *',
