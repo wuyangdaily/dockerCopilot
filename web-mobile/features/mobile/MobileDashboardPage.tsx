@@ -1250,26 +1250,7 @@ export default function MobileDashboardPage() {
 
         {/* ============ 关于页 ============ */}
         {activePage === "about" && (
-          <AboutView
-            currentOrigin={currentOrigin}
-            version={version}
-            backendVersion={backendVersion}
-            remoteVersion={remoteVersion}
-            hasBackendUpdate={hasBackendUpdate}
-            isUpdatingProgram={isUpdatingProgram}
-            showForceUpdate={showForceUpdate}
-            updateMessage={updateMessage}
-            updateProgress={updateProgress}
-            updateTaskId={updateTaskId}
-            isReconnectChecking={isReconnectChecking}
-            postUpdateNeedsRefresh={postUpdateNeedsRefresh}
-            pendingProgramFile={pendingProgramFile}
-            setPendingProgramFile={setPendingProgramFile}
-            handleCheckProgramUpdates={handleCheckProgramUpdates}
-            handleRemoteProgramUpdate={handleRemoteProgramUpdate}
-            handleUploadProgramUpdate={handleUploadProgramUpdate}
-            handleRefreshAfterProgramUpdate={handleRefreshAfterProgramUpdate}
-          />
+          <AboutView currentOrigin={currentOrigin} version={version} />
         )}
 
       </main>

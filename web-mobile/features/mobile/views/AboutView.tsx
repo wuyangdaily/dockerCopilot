@@ -2,33 +2,15 @@
 
 import { Github, HelpCircle, Sparkles } from "lucide-react"
 
-import { UpdateView, type UpdateViewProps } from "./UpdateView"
+import type { VersionInfo } from "@/lib/api"
 
-type AboutViewProps = UpdateViewProps & {
+type AboutViewProps = {
   currentOrigin: string
+  version: VersionInfo | null
 }
 
 export function AboutView(props: AboutViewProps) {
-  const {
-    currentOrigin,
-    version,
-    backendVersion,
-    remoteVersion,
-    hasBackendUpdate,
-    isUpdatingProgram,
-    showForceUpdate,
-    updateMessage,
-    updateProgress,
-    updateTaskId,
-    isReconnectChecking,
-    postUpdateNeedsRefresh,
-    pendingProgramFile,
-    setPendingProgramFile,
-    handleCheckProgramUpdates,
-    handleRemoteProgramUpdate,
-    handleUploadProgramUpdate,
-    handleRefreshAfterProgramUpdate,
-  } = props
+  const { currentOrigin, version } = props
 
   return (
     <div className="space-y-4">
@@ -51,7 +33,7 @@ export function AboutView(props: AboutViewProps) {
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                 <a
-                  href="https://github.com/onlyLTY/dockerCopilot"
+                  href="https://github.com/wuyangdaily/dockerCopilot"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
@@ -60,7 +42,7 @@ export function AboutView(props: AboutViewProps) {
                   <span>GitHub</span>
                 </a>
                 <a
-                  href="https://github.com/onlyLTY/dockerCopilot/issues"
+                  href="https://github.com/wuyangdaily/dockerCopilot/issues"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
@@ -70,26 +52,6 @@ export function AboutView(props: AboutViewProps) {
                 </a>
               </div>
             </div>
-
-            <UpdateView
-              version={version}
-              backendVersion={backendVersion}
-              remoteVersion={remoteVersion}
-              hasBackendUpdate={hasBackendUpdate}
-              isUpdatingProgram={isUpdatingProgram}
-              showForceUpdate={showForceUpdate}
-              updateMessage={updateMessage}
-              updateProgress={updateProgress}
-              updateTaskId={updateTaskId}
-              isReconnectChecking={isReconnectChecking}
-              postUpdateNeedsRefresh={postUpdateNeedsRefresh}
-              pendingProgramFile={pendingProgramFile}
-              setPendingProgramFile={setPendingProgramFile}
-              handleCheckProgramUpdates={handleCheckProgramUpdates}
-              handleRemoteProgramUpdate={handleRemoteProgramUpdate}
-              handleUploadProgramUpdate={handleUploadProgramUpdate}
-              handleRefreshAfterProgramUpdate={handleRefreshAfterProgramUpdate}
-            />
 
             <div className="rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm ring-1 ring-slate-100 dark:ring-slate-700">
               <div className="mb-3 flex items-center gap-2">

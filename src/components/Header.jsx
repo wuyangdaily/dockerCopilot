@@ -14,22 +14,18 @@ import {
   ChevronRight,
   ChevronLeft,
   Smartphone,
-  ArrowUpCircle,
   RotateCcw,
   Minimize2,
   Power
 } from 'lucide-react'
 import { ThemeToggle } from './ThemeToggle.jsx'
-import { UpdatePrompt } from './UpdatePrompt.jsx'
 import { cn } from '../utils/cn.js'
 import logoImg from '../assets/DockerCopilot-logo.png'
-import { useVersionCheck } from '../hooks/useVersionCheck.js'
 import { useTheme } from '../hooks/useTheme.jsx'
 
 export function Sidebar({ activeTab, onTabChange, onLogout, isCollapsed = false, onToggleCollapse, windowWidth = 1024 }) {
   const { appearance, theme, setTheme, setAppearance } = useTheme()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false)
-  const version = useVersionCheck()
 
   const sidebarSurface = cn(
     appearance === 'aurora' && 'bg-[linear-gradient(180deg,rgba(255,255,255,0.82)_0%,rgba(248,250,255,0.88)_100%)] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.92)_0%,rgba(17,24,39,0.96)_100%)] border-primary-100/70 dark:border-primary-900/40',
@@ -271,7 +267,7 @@ export function Sidebar({ activeTab, onTabChange, onLogout, isCollapsed = false,
           {/* 底部工具 */}
           {!isCollapsed && (
             <div className="px-4 sm:px-5 pb-3">
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-4 gap-2">
                 <button
                   onClick={handleToggleCollapse}
                   disabled={!canToggleSidebar}
@@ -279,13 +275,6 @@ export function Sidebar({ activeTab, onTabChange, onLogout, isCollapsed = false,
                   title="收起侧边栏"
                 >
                   <Minimize2 className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={() => version.setShowUpdatePrompt(true)}
-                  className={cn(toolButtonClass, version.hasBackendUpdate && 'text-amber-600 hover:border-amber-200 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/30')}
-                  title={version.hasBackendUpdate ? '发现新版本' : '程序更新'}
-                >
-                  <ArrowUpCircle className={cn('h-4 w-4', version.hasBackendUpdate && 'animate-pulse')} />
                 </button>
                 <button
                   onClick={cycleAppearance}
@@ -314,23 +303,6 @@ export function Sidebar({ activeTab, onTabChange, onLogout, isCollapsed = false,
         </div>
       </aside>
 
-      <UpdatePrompt
-        isVisible={version.showUpdatePrompt}
-        onClose={() => version.setShowUpdatePrompt(false)}
-        backendVersion={version.backendVersion}
-        remoteVersion={version.remoteVersion}
-        hasBackendUpdate={version.hasBackendUpdate}
-        onUpdateBackend={version.updateBackend}
-        onForceUpdateBackend={version.forceUpdateBackend}
-        showForceUpdate={version.showForceUpdate}
-        isUpdating={version.isUpdating}
-        updateMessage={version.updateMessage}
-        updateProgress={version.updateProgress}
-        isReconnectChecking={version.isReconnectChecking}
-        postUpdateNeedsRefresh={version.postUpdateNeedsRefresh}
-        onRefreshNow={version.checkForUpdates}
-        onUploadProgram={version.uploadProgramUpdate}
-      />
 
     </>
   )
