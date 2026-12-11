@@ -254,7 +254,10 @@ func (c *Client) readBundledVersion(ctx context.Context, image, path string, max
 		return "", err
 	}
 	defer func() {
-		_ = c.delete(context.Background(), "/containers/"+url.PathEscape(created.ID)+"?force=true&v=false")
+		// v=true: also remove the anonymous volumes Docker created from the
+		// image's VOLUME declarations for this throwaway probe container,
+		// otherwise every update check leaves dangling volumes behind.
+		_ = c.delete(context.Background(), "/containers/"+url.PathEscape(created.ID)+"?force=true&v=true")
 	}()
 
 	resp, err := c.do(ctx, http.MethodGet, "/containers/"+url.PathEscape(created.ID)+"/archive?path="+url.QueryEscape(path), nil)
