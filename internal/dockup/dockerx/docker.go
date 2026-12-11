@@ -252,19 +252,21 @@ func (c *Client) UpdateContainer(ctx context.Context, id string, imageRef string
 		c.log.Warn("failed to remove backup container", "container", backupName, "error", err)
 	}
 	if cleanup && oldImageID != "" {
-		c.cleanupImageAsync(oldImageID)
+		c.cleanupImage(oldImageID)
 	}
 	return oldID, newID, nil
 }
 
-func (c *Client) cleanupImageAsync(imageID string) {
-	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-		defer cancel()
-		if err := c.delete(ctx, "/images/"+url.PathEscape(imageID)+"?force=false&noprune=false"); err != nil {
-			c.log.Warn("failed to remove old image", "image", imageID, "error", err)
-		}
-	}()
+// cleanupImage removes the old image synchronously. It must not run in a
+// goroutine: in the self-update helper the process exits as soon as
+// UpdateContainer returns, which killed the async delete before it ran
+// and left the old image dangling.
+func (c *Client) cleanupImage(imageID string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if err := c.delete(ctx, "/images/"+url.PathEscape(imageID)+"?force=false&noprune=false"); err != nil {
+		c.log.Warn("failed to remove old image", "image", imageID, "error", err)
+	}
 }
 
 func (c *Client) RunSelfUpdateHelper(ctx context.Context, helperImage, targetID, targetImage string, cleanup bool) (string, error) {
