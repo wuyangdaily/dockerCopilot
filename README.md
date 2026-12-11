@@ -78,7 +78,6 @@ services:
       # /data 为必须持久化的目录：Bot 配置、备份、图标和自更新结果均在其中
       - ./data:/data
     environment:
-      TZ: Asia/Shanghai
       DOCKER_HOST: unix:///var/run/docker.sock
       # 直接在这里设置登录密钥，务必替换示例值，不要使用默认值
       secretKey: please-change-me-to-a-long-random-secret
@@ -125,7 +124,7 @@ DockerCopilot 同时提供两套适合手机访问的入口，可按使用场景
 | 变量 | 说明 |
 | --- | --- |
 | `secretKey` | Compose `environment` 中直接设置的 Web 登录密钥，建议使用至少 16 位随机字符串；不要使用示例值 |
-| `TZ` | 时区，建议 `Asia/Shanghai` |
+| `TZ` | 时区，默认 `Asia/Shanghai`（镜像内置），一般无需设置 |
 | `DOCKER_HOST` | Docker socket 地址，通常为 `unix:///var/run/docker.sock` |
 | `BACKUP_DIR` | 备份目录，建议 `/data/backups` |
 | `WORKDIR` | 程序工作目录，通常为 `/app` |
@@ -154,7 +153,6 @@ services:
     container_name: dockup-agent
     restart: unless-stopped
     environment:
-      TZ: Asia/Shanghai
       DOCKUP_MODE: agent
       DOCKUP_NAME: "VPS-1"
       DOCKUP_PUBLIC_URL: "http://中心端IP或域名:8748"

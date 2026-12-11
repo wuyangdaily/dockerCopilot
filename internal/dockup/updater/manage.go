@@ -386,7 +386,7 @@ func (u *Updater) installCommand(pair config.PendingPair) string {
 	if center == "" {
 		center = "http://<中心端IP或域名>:8748"
 	}
-	return fmt.Sprintf("```bash\nmkdir -p /opt/dockup && cd /opt/dockup && cat > docker-compose.yml <<'YAML'\nservices:\n  dockup-agent:\n    image: %s\n    container_name: dockup-agent\n    restart: unless-stopped\n    environment:\n      TZ: Asia/Shanghai\n      DOCKUP_MODE: agent\n      DOCKUP_NAME: %s\n      DOCKUP_PUBLIC_URL: %s\n      DOCKUP_AGENT_TOKEN: %s\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock\nYAML\ndocker compose pull && docker compose up -d\n```", image, yamlQuote(pair.Name), yamlQuote(center), yamlQuote(pair.Token))
+	return fmt.Sprintf("```bash\nmkdir -p /opt/dockup && cd /opt/dockup && cat > docker-compose.yml <<'YAML'\nservices:\n  dockup-agent:\n    image: %s\n    container_name: dockup-agent\n    restart: unless-stopped\n    environment:\n      DOCKUP_MODE: agent\n      DOCKUP_NAME: %s\n      DOCKUP_PUBLIC_URL: %s\n      DOCKUP_AGENT_TOKEN: %s\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock\nYAML\ndocker compose pull && docker compose up -d\n```", image, yamlQuote(pair.Name), yamlQuote(center), yamlQuote(pair.Token))
 }
 
 func yamlQuote(s string) string {

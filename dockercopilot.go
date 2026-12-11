@@ -44,6 +44,16 @@ type UnauthorizedResponse struct {
 }
 
 func main() {
+	// 时区默认 Asia/Shanghai（镜像内亦内置 TZ 默认值），部署时无需再设 TZ 变量；
+	// 显式设置 TZ 环境变量时以其为准。
+	tzName := os.Getenv("TZ")
+	if tzName == "" {
+		tzName = "Asia/Shanghai"
+	}
+	if loc, err := time.LoadLocation(tzName); err == nil {
+		time.Local = loc
+	}
+
 	// 接力自更新模式：由 selfupdate.Launch 以本镜像启动的一次性 updater 容器进入，
 	// 只执行"停旧建新"接力流程，不启动面板服务。
 	if os.Getenv(selfupdate.EnvFlag) == "1" {
@@ -53,10 +63,6 @@ func main() {
 	// run from this same binary, env-configured, without the web panel.
 	if handled, exitCode := dockupruntime.RunStandaloneMode(); handled {
 		os.Exit(exitCode)
-	}
-
-	if loc, err := time.LoadLocation("Asia/Shanghai"); err == nil {
-		time.Local = loc
 	}
 
 	logDir := "./logs"

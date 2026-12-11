@@ -10,7 +10,6 @@ services:
       # /data 为必须持久化的目录：Bot 配置、DockUP 数据、备份、图标和自更新结果均在其中
       - ./data:/data
     environment:
-      TZ: Asia/Shanghai
       DOCKER_HOST: unix:///var/run/docker.sock
       # 直接在 Compose 的 environment 中设置登录密钥，务必替换示例值
       secretKey: please-change-me-to-a-long-random-secret
