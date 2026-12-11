@@ -30,9 +30,15 @@ export function Bot() {
     chatIds: '',
     updateCheckCron: '0 18 * * *',
     notifyOnUpdate: true,
-    interactiveEnabled: true,
-    richInteractionsEnabled: false,
-    parseMode: 'HTML',
+    dockupCheckInterval: '12h',
+    dockupPublicUrl: '',
+    dockupAgentListen: ':8748',
+    dockupCleanup: true,
+    dockupSetupTestMessage: true,
+    dockupDataPath: '/data/dockup.json',
+    dockupLocalName: '本机',
+    dockupAgents: '',
+    dockupAgentImage: 'ghcr.io/shui1iao/dockup:latest',
     updateBlacklist: '',
     autoCleanImages: false,
     cleanImagesCron: '3 2 * * *',
@@ -99,9 +105,15 @@ export function Bot() {
         chatIds: Array.isArray(telegram.chat_ids) ? telegram.chat_ids.join(',') : '',
         updateCheckCron: telegram.update_check_cron || prev.updateCheckCron,
         notifyOnUpdate: telegram.notify_on_update ?? true,
-        interactiveEnabled: telegram.interactive_enabled ?? true,
-        richInteractionsEnabled: telegram.rich_interactions_enabled ?? false,
-        parseMode: ['HTML', 'MarkdownV2'].includes(telegram.parse_mode) ? telegram.parse_mode : 'HTML',
+        dockupCheckInterval: telegram.dockup_check_interval || '12h',
+        dockupPublicUrl: telegram.dockup_public_url || '',
+        dockupAgentListen: telegram.dockup_agent_listen || ':8748',
+        dockupCleanup: telegram.dockup_cleanup ?? true,
+        dockupSetupTestMessage: telegram.dockup_setup_test_message ?? true,
+        dockupDataPath: telegram.dockup_data_path || '/data/dockup.json',
+        dockupLocalName: telegram.dockup_local_name || '本机',
+        dockupAgents: telegram.dockup_agents || '',
+        dockupAgentImage: telegram.dockup_agent_image || 'ghcr.io/shui1iao/dockup:latest',
         updateBlacklist: Array.isArray(telegram.update_blacklist) ? telegram.update_blacklist.join('\n') : '',
         autoCleanImages: telegram.auto_clean_images ?? false,
         cleanImagesCron: telegram.clean_images_cron || prev.cleanImagesCron,
@@ -350,9 +362,15 @@ export function Bot() {
     chatIds: config.chatIds || '',
     updateCheckCron: config.updateCheckCron || '0 18 * * *',
     notifyOnUpdate: !!config.notifyOnUpdate,
-    interactiveEnabled: !!config.interactiveEnabled,
-    richInteractionsEnabled: !!config.richInteractionsEnabled,
-    parseMode: config.parseMode || 'HTML',
+    dockupCheckInterval: config.dockupCheckInterval || '12h',
+    dockupPublicUrl: config.dockupPublicUrl || '',
+    dockupAgentListen: config.dockupAgentListen || ':8748',
+    dockupCleanup: !!config.dockupCleanup,
+    dockupSetupTestMessage: !!config.dockupSetupTestMessage,
+    dockupDataPath: config.dockupDataPath || '/data/dockup.json',
+    dockupLocalName: config.dockupLocalName || '本机',
+    dockupAgents: config.dockupAgents || '',
+    dockupAgentImage: config.dockupAgentImage || 'ghcr.io/shui1iao/dockup:latest',
     updateBlacklist: config.updateBlacklist || '',
     autoCleanImages: !!config.autoCleanImages,
     cleanImagesCron: config.cleanImagesCron || '3 2 * * *',
@@ -402,9 +420,15 @@ export function Bot() {
       chatIds: raw?.chatIds ?? '',
       updateCheckCron: raw?.updateCheckCron ?? '0 18 * * *',
       notifyOnUpdate: raw?.notifyOnUpdate ?? true,
-      interactiveEnabled: raw?.interactiveEnabled ?? true,
-      richInteractionsEnabled: raw?.richInteractionsEnabled ?? false,
-      parseMode: ['HTML', 'MarkdownV2'].includes(raw?.parseMode) ? raw.parseMode : 'HTML',
+      dockupCheckInterval: raw?.dockupCheckInterval ?? '12h',
+      dockupPublicUrl: raw?.dockupPublicUrl ?? '',
+      dockupAgentListen: raw?.dockupAgentListen ?? ':8748',
+      dockupCleanup: raw?.dockupCleanup ?? true,
+      dockupSetupTestMessage: raw?.dockupSetupTestMessage ?? true,
+      dockupDataPath: raw?.dockupDataPath ?? '/data/dockup.json',
+      dockupLocalName: raw?.dockupLocalName ?? '本机',
+      dockupAgents: raw?.dockupAgents ?? '',
+      dockupAgentImage: raw?.dockupAgentImage ?? 'ghcr.io/shui1iao/dockup:latest',
       updateBlacklist: raw?.updateBlacklist ?? '',
       autoCleanImages: raw?.autoCleanImages ?? false,
       cleanImagesCron: raw?.cleanImagesCron ?? '3 2 * * *',
@@ -614,9 +638,8 @@ export function Bot() {
                 <div className={cn(headerIconClass, 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300')}>
                   <BotIcon className="h-4 w-4" />
                 </div>
-                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Telegram Bot</h3>
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Telegram Bot（DockUP）</h3>
               </div>
-              <SectionToggle checked={config.interactiveEnabled} onChange={() => handleChange('interactiveEnabled', !config.interactiveEnabled)} textOn="Bot开启" textOff="Bot关闭" />
             </div>
             <div className={cardBodyClass}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -631,17 +654,42 @@ export function Bot() {
                 <Field label="Chat ID">
                   <input type="text" value={config.chatIds} onChange={(e) => handleChange('chatIds', e.target.value)} placeholder="多个用逗号分隔" className={cn(inputClass, 'font-mono')} />
                 </Field>
-                <Field label="富交互">
+                <Field label="DockUP 检查间隔">
+                  <input type="text" value={config.dockupCheckInterval} onChange={(e) => handleChange('dockupCheckInterval', e.target.value)} placeholder="12h（0 关闭自动检查）" className={cn(inputClass, 'font-mono')} />
+                </Field>
+                <Field label="本机名称">
+                  <input type="text" value={config.dockupLocalName} onChange={(e) => handleChange('dockupLocalName', e.target.value)} placeholder="本机" className={inputClass} />
+                </Field>
+                <Field label="中心端公网地址（多 VPS）">
+                  <input type="text" value={config.dockupPublicUrl} onChange={(e) => handleChange('dockupPublicUrl', e.target.value)} placeholder="http://1.2.3.4:8748" className={cn(inputClass, 'font-mono')} />
+                </Field>
+                <Field label="Agent 监听地址">
+                  <input type="text" value={config.dockupAgentListen} onChange={(e) => handleChange('dockupAgentListen', e.target.value)} placeholder=":8748" className={cn(inputClass, 'font-mono')} />
+                </Field>
+                <Field label="更新后清理旧镜像">
                   <div className={togglePanelClass}>
-                    <SectionToggle checked={config.richInteractionsEnabled} onChange={() => handleChange('richInteractionsEnabled', !config.richInteractionsEnabled)} textOn="已开启" textOff="已关闭" />
+                    <SectionToggle checked={config.dockupCleanup} onChange={() => handleChange('dockupCleanup', !config.dockupCleanup)} textOn="已开启" textOff="已关闭" />
                   </div>
                 </Field>
-                <Field label="Parse Mode">
-                  <select value={config.parseMode} onChange={(e) => handleChange('parseMode', e.target.value)} className={inputClass}>
-                    <option value="HTML">HTML</option>
-                    <option value="MarkdownV2">MarkdownV2</option>
-                  </select>
+                <Field label="启动入口消息">
+                  <div className={togglePanelClass}>
+                    <SectionToggle checked={config.dockupSetupTestMessage} onChange={() => handleChange('dockupSetupTestMessage', !config.dockupSetupTestMessage)} textOn="已开启" textOff="已关闭" />
+                  </div>
                 </Field>
+                <Field label="Agent 镜像（添加服务器命令）">
+                  <input type="text" value={config.dockupAgentImage} onChange={(e) => handleChange('dockupAgentImage', e.target.value)} placeholder="ghcr.io/shui1iao/dockup:latest" className={cn(inputClass, 'font-mono')} />
+                </Field>
+                <Field label="数据文件路径">
+                  <input type="text" value={config.dockupDataPath} onChange={(e) => handleChange('dockupDataPath', e.target.value)} placeholder="/data/dockup.json" className={cn(inputClass, 'font-mono')} />
+                </Field>
+                <div className="sm:col-span-2">
+                  <Field label="静态远程 Agent（可选，id|url|名称|token，多个用逗号分隔）">
+                    <textarea value={config.dockupAgents} onChange={(e) => handleChange('dockupAgents', e.target.value)} rows={2} placeholder="vps1||VPS-1|token" className={cn(inputClass, 'resize-none font-mono')} />
+                  </Field>
+                </div>
+                <div className="sm:col-span-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-800 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200">
+                  Telegram 操作由 DockUP 提供：容器/Compose 项目面板、更新提醒按钮确认、多 VPS 管理。填好 Token 和 Chat ID 保存后自动生效；多个 Chat ID 都会收到通知且都能操作。多 VPS 需放行 Agent 监听端口，并在 Telegram 里点「添加服务器」接入。
+                </div>
               </div>
             </div>
           </div>

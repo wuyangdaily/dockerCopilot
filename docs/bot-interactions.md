@@ -2,36 +2,18 @@
 
 本文说明 DockerCopilot 当前 Bot 交互边界、配置含义和更新检测交互口径。
 
-## Telegram 入站鉴权
+## Telegram（DockUP）
 
-Telegram 命令和按钮回调都会先经过统一鉴权策略。
+Telegram 侧由内嵌的 [DockUP](https://github.com/shui1iao/DockUP)（MIT，源码在 `internal/dockup/`）提供，原 Telegram Bot 已移除。配置仍在面板「Bot 配置」页的 telegram 段（`config.json`），保存后热重载，相关字段变化时才重启 DockUP。
 
-- 配置了 `telegram.chat_ids` 时，只有列表中的聊天可以执行 Bot 命令和按钮回调。
-- 未配置 `telegram.chat_ids` 时，为兼容旧部署暂时允许入站命令，但启动日志会提示建议配置白名单。
-- `telegram.interactive_enabled=false` 时，写操作会被拒绝，只保留帮助和只读入口。
+- `telegram.bot_token` / `telegram.chat_ids`：Bot Token 与授权 Chat ID 列表。多个 Chat ID 都会收到通知（更新提醒、启动入口消息），且都能执行命令和按钮回调；交互回复发回操作所在的聊天。未配置 Token 或 Chat ID 时 DockUP 不启动，面板与 QQ Bot 不受影响。环境变量 `TG_BOT_TOKEN` / `TG_CHAT_ID` 仅在面板字段为空时兜底。
+- 鉴权：命令和按钮回调按 `chat_ids` 授权。群聊中，列表里是群 ID 时按群授权，是个人 ID 时要求发送者本人匹配。
+- `telegram.proxy`：DockUP 访问 Telegram API 时使用的代理（none/http/socks5）。
+- `telegram.dockup_check_interval`：DockUP 定时检查镜像更新的间隔（默认 `12h`，`0` 关闭）。面板「通知开启」（`notify_on_update`）关闭时，DockUP 定时检查一并关闭。Telegram 更新提醒只由 DockUP 推送；面板自身的更新检测、自动清理/更新/备份照常运行，通知走 QQ Bot 与面板，避免重复推送。
+- 多 VPS：`telegram.dockup_agent_listen`（默认 `:8748`）为中心端监听，`telegram.dockup_public_url` 为远程 Agent 回连的公网地址，`telegram.dockup_agent_image` 为「添加服务器」安装命令里使用的 Agent 镜像，`telegram.dockup_agents` 为可选的静态 Agent 列表，服务器列表与配对信息保存在 `telegram.dockup_data_path`（默认 `/data/dockup.json`）。
+- 同一二进制支持 DockUP 独立模式（纯环境变量，不启动面板）：`DOCKUP_MODE=agent` 远程 Agent、`DOCKUP_MODE=pair` 配对、自更新接力容器（`DOCKUP_APPLY_CONTAINER_ID`）。
 
-`chat_ids` 很重要：只要别人能给同一个 Telegram Bot 发消息，理论上就能触发 Bot 入站逻辑。配置 `chat_ids` 后，DockerCopilot 会在命令进入容器、镜像、更新等业务动作前拦住非白名单聊天，避免误操作。
-
-## Telegram 富交互和 Parse Mode
-
-Telegram 默认保持兼容模式：
-
-- `telegram.rich_interactions_enabled=false`
-- `telegram.parse_mode=HTML`
-
-开启富交互后，首页、帮助和更新相关消息会使用更紧凑的按钮菜单。`parse_mode` 只支持 `HTML` 和 `MarkdownV2`，未知值会回退到 `HTML`。MarkdownV2 会做必要转义，避免容器名、镜像名中的特殊字符破坏消息格式。
-
-## `/updates` 新机制
-
-`/updates` 不再一直等待实时检测完成。
-
-1. 先尝试短时间等待实时检测。
-2. 超时后立即展示当前缓存快照，让用户先看到可操作结果。
-3. 后台检测完成后，优先编辑原 `/updates` 消息为最新结果。
-4. 单个更新和批量更新都必须先进入确认页，确认后才提交动作。
-5. 更新按钮使用稳定 session 快照，不再用容器短 ID 前缀匹配，旧按钮过期后只提示刷新。
-
-如果缓存结果和后台最终结果不一致，默认编辑原消息并更新按钮会话。只有原消息编辑失败、用户已经进入确认/执行流程、或者结果出现高风险突变时，才另发一条短摘要和“查看最新结果”入口，不重复推送完整列表。
+命令菜单会自动注册：`/start`、`/docker`、`/checkall`、`/settings`、`/help`。发现更新时每个容器单独发一条带「更新 / 忽略」按钮的通知；删除项目和删除远程服务器都需要二次确认。
 
 ## 官方 QQBot 范围
 

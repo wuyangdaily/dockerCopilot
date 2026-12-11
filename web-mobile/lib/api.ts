@@ -72,9 +72,15 @@ export interface TelegramConfig {
   chat_ids?: string[]
   update_check_cron?: string
   notify_on_update?: boolean
-  interactive_enabled?: boolean
-  rich_interactions_enabled?: boolean
-  parse_mode?: string
+  dockup_check_interval?: string
+  dockup_public_url?: string
+  dockup_agent_listen?: string
+  dockup_cleanup?: boolean
+  dockup_setup_test_message?: boolean
+  dockup_data_path?: string
+  dockup_local_name?: string
+  dockup_agents?: string
+  dockup_agent_image?: string
   update_blacklist?: string[]
   auto_clean_images?: boolean
   clean_images_cron?: string
@@ -190,9 +196,15 @@ export interface SaveConfigPayload {
   chatIds?: string
   updateCheckCron?: string
   notifyOnUpdate?: boolean
-  interactiveEnabled?: boolean
-  richInteractionsEnabled?: boolean
-  parseMode?: string
+  dockupCheckInterval?: string
+  dockupPublicUrl?: string
+  dockupAgentListen?: string
+  dockupCleanup?: boolean
+  dockupSetupTestMessage?: boolean
+  dockupDataPath?: string
+  dockupLocalName?: string
+  dockupAgents?: string
+  dockupAgentImage?: string
   updateBlacklist?: string
   autoCleanImages?: boolean
   cleanImagesCron?: string

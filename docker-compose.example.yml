@@ -7,7 +7,7 @@ services:
     network_mode: host
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      # /data 为必须持久化的目录：Bot 配置、备份、图标和自更新结果均在其中
+      # /data 为必须持久化的目录：Bot 配置、DockUP 数据、备份、图标和自更新结果均在其中
       - ./data:/data
     environment:
       TZ: Asia/Shanghai
@@ -16,3 +16,11 @@ services:
       secretKey: please-change-me-to-a-long-random-secret
       BACKUP_DIR: /data/backups
       WORKDIR: /app
+
+# 说明：
+# - Telegram Bot 由内嵌的 DockUP 提供，Token / Chat ID / 代理 / 检查间隔 /
+#   多 VPS 中心端地址等都在面板「Bot 配置」页设置，保存即生效，无需环境变量。
+# - 使用 DockUP 多 VPS 时，中心端默认监听 8748（面板可改）：host 网络下直接
+#   放行该端口即可；bridge 网络需额外映射 "8748:8748" 并在面板填写中心端公网地址。
+# - 远程 VPS 上可用同一镜像以 Agent 模式运行（DOCKUP_MODE=agent），
+#   或按 Telegram「添加服务器」生成的命令部署，详见 README。

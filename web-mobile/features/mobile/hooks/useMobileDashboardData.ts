@@ -14,9 +14,11 @@ import type {
 export type ConfigFormState = {
   botToken: string
   chatIds: string
-  interactiveEnabled: boolean
-  richInteractionsEnabled: boolean
-  parseMode: string
+  dockupCheckInterval: string
+  dockupPublicUrl: string
+  dockupAgentListen: string
+  dockupCleanup: boolean
+  dockupSetupTestMessage: boolean
   hostLanIP: string
   defaultImageAccelerator: string
   enableUpdateCheck: boolean
@@ -49,9 +51,11 @@ export type ConfigFormState = {
 export const initialConfigForm: ConfigFormState = {
   botToken: "",
   chatIds: "",
-  interactiveEnabled: true,
-  richInteractionsEnabled: false,
-  parseMode: "HTML",
+  dockupCheckInterval: "12h",
+  dockupPublicUrl: "",
+  dockupAgentListen: ":8748",
+  dockupCleanup: true,
+  dockupSetupTestMessage: true,
   hostLanIP: "",
   defaultImageAccelerator: "",
   enableUpdateCheck: false,
@@ -198,9 +202,11 @@ export function useMobileDashboardData() {
             setConfigForm({
               botToken: cfg.telegram?.bot_token ?? "",
               chatIds: (cfg.telegram?.chat_ids ?? []).join(", "),
-              interactiveEnabled: cfg.telegram?.interactive_enabled ?? true,
-              richInteractionsEnabled: cfg.telegram?.rich_interactions_enabled ?? false,
-              parseMode: ["HTML", "MarkdownV2"].includes(cfg.telegram?.parse_mode ?? "") ? cfg.telegram?.parse_mode ?? "HTML" : "HTML",
+              dockupCheckInterval: cfg.telegram?.dockup_check_interval || "12h",
+              dockupPublicUrl: cfg.telegram?.dockup_public_url || "",
+              dockupAgentListen: cfg.telegram?.dockup_agent_listen || ":8748",
+              dockupCleanup: cfg.telegram?.dockup_cleanup ?? true,
+              dockupSetupTestMessage: cfg.telegram?.dockup_setup_test_message ?? true,
               hostLanIP: cfg.dockercopilot?.host_lan_ip ?? "",
               defaultImageAccelerator: normalizeAcceleratorValue(cfg.telegram?.default_image_accelerator ?? "") || "docker.io",
               enableUpdateCheck: Boolean(updateCheckCronRaw) && !updateCheckDisabled,

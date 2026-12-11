@@ -129,14 +129,7 @@ export function ConfigView(props: ConfigViewProps) {
 
         <div className="space-y-3">
           <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">Telegram Bot</div>
-              <ToggleRow
-                title={configForm.interactiveEnabled ? "开启" : "关闭"}
-                checked={configForm.interactiveEnabled}
-                onChange={(checked) => setConfigForm((prev) => ({ ...prev, interactiveEnabled: checked }))}
-              />
-            </div>
+            <div className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">Telegram Bot（DockUP）</div>
             <div className="grid grid-cols-1 gap-3">
               <Field label="Bot Token">
                 <div className="relative">
@@ -167,23 +160,48 @@ export function ConfigView(props: ConfigViewProps) {
                   className={inputClass()}
                 />
               </Field>
+              <Field label="DockUP 检查间隔">
+                <input
+                  type="text"
+                  value={configForm.dockupCheckInterval}
+                  onChange={(event) => setConfigForm((prev) => ({ ...prev, dockupCheckInterval: event.target.value }))}
+                  placeholder="12h（0 关闭自动检查）"
+                  className={inputClass()}
+                />
+              </Field>
+              <Field label="中心端公网地址（多 VPS）">
+                <input
+                  type="text"
+                  value={configForm.dockupPublicUrl}
+                  onChange={(event) => setConfigForm((prev) => ({ ...prev, dockupPublicUrl: event.target.value }))}
+                  placeholder="http://1.2.3.4:8748"
+                  className={inputClass()}
+                />
+              </Field>
+              <Field label="Agent 监听地址">
+                <input
+                  type="text"
+                  value={configForm.dockupAgentListen}
+                  onChange={(event) => setConfigForm((prev) => ({ ...prev, dockupAgentListen: event.target.value }))}
+                  placeholder=":8748"
+                  className={inputClass()}
+                />
+              </Field>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <ToggleRow
-                  title="新版交互消息"
-                  checked={configForm.richInteractionsEnabled}
-                  onChange={(checked) => setConfigForm((prev) => ({ ...prev, richInteractionsEnabled: checked }))}
+                  title="更新后清理旧镜像"
+                  checked={configForm.dockupCleanup}
+                  onChange={(checked) => setConfigForm((prev) => ({ ...prev, dockupCleanup: checked }))}
                 />
-                <Field label="消息格式">
-                  <select
-                    value={configForm.parseMode}
-                    onChange={(event) => setConfigForm((prev) => ({ ...prev, parseMode: event.target.value }))}
-                    className={inputClass()}
-                  >
-                    <option value="HTML">HTML</option>
-                    <option value="MarkdownV2">MarkdownV2</option>
-                  </select>
-                </Field>
+                <ToggleRow
+                  title="启动入口消息"
+                  checked={configForm.dockupSetupTestMessage}
+                  onChange={(checked) => setConfigForm((prev) => ({ ...prev, dockupSetupTestMessage: checked }))}
+                />
               </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Telegram 操作由 DockUP 提供。填好 Token 和 Chat ID 保存后自动生效，多个 Chat ID 都会收到通知且都能操作。
+              </p>
             </div>
           </div>
 
