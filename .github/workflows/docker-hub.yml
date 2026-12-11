@@ -69,6 +69,7 @@ jobs:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
         run: |
           version="$(cat version)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
           {
             echo "tags<<EOF"
             echo "${DOCKER_USERNAME}/dockercopilot:latest"
@@ -91,6 +92,8 @@ jobs:
           context: .
           file: ./docker/Dockerfile
           platforms: linux/amd64,linux/arm64
+          build-args: |
+            VERSION=${{ steps.tags.outputs.version }}
           tags: ${{ steps.tags.outputs.tags }}
           push: true
           provenance: false

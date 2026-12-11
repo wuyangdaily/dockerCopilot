@@ -1,6 +1,8 @@
 # Docker Copilot integrated image
 FROM alpine
-LABEL authors="onlyLTY"
+ARG VERSION
+LABEL org.opencontainers.image.source="https://github.com/wuyangdaily/dockerCopilot" \
+      org.opencontainers.image.version="${VERSION}"
 WORKDIR /app
 
 ARG TARGETOS
