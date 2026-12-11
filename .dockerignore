@@ -1,0 +1,7 @@
+.git
+node_modules
+web-mobile/node_modules
+web-mobile/.next
+front
+logs
+docs
