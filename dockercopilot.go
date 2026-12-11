@@ -223,8 +223,16 @@ func RegisterHandlers(engine *rest.Server, pcFS fs.FS, mobileFS fs.FS) {
 		[]rest.Route{
 			{
 				Method:  http.MethodGet,
-				Path:    "/manager",
+				Path:    "/p",
 				Handler: pcIndexHandler,
+			},
+			{
+				// 旧入口兼容：/manager 重定向到 /p
+				Method: http.MethodGet,
+				Path:   "/manager",
+				Handler: func(w http.ResponseWriter, r *http.Request) {
+					http.Redirect(w, r, "/p", http.StatusFound)
+				},
 			},
 			{
 				Method:  http.MethodGet,

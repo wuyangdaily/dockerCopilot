@@ -22,7 +22,7 @@ const setFavicon = () => {
   document.head.appendChild(link)
 }
 
-// 清理旧 Service Worker 与缓存，避免旧版缓存住 /manager 和旧 assets
+// 清理旧 Service Worker 与缓存，避免旧版缓存住 /p 和旧 assets
 const cleanupLegacyServiceWorkers = () => {
   if (!('serviceWorker' in navigator)) {
     return

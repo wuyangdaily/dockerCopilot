@@ -9,7 +9,7 @@ import (
 
 func webindexHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		target := "/manager"
+		target := "/p"
 		if isMobileUserAgent(r.UserAgent()) {
 			target = "/m"
 		}
