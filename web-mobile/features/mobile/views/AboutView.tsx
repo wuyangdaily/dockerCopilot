@@ -2,15 +2,12 @@
 
 import { Github, HelpCircle, Sparkles } from "lucide-react"
 
-import type { VersionInfo } from "@/lib/api"
-
 type AboutViewProps = {
   currentOrigin: string
-  version: VersionInfo | null
 }
 
 export function AboutView(props: AboutViewProps) {
-  const { currentOrigin, version } = props
+  const { currentOrigin } = props
 
   return (
     <div className="space-y-4">
@@ -23,11 +20,6 @@ export function AboutView(props: AboutViewProps) {
                 />
               </div>
               <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Docker Copilot</h2>
-              {version && (
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                  版本 {version.version} · {version.build_date}
-                </p>
-              )}
               <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
                 一个简洁、优雅且强大的 Docker 容器管理工具，旨在为您提供流畅的容器运维体验。
               </p>

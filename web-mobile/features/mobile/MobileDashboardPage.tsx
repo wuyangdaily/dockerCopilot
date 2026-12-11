@@ -1250,7 +1250,7 @@ export default function MobileDashboardPage() {
 
         {/* ============ 关于页 ============ */}
         {activePage === "about" && (
-          <AboutView currentOrigin={currentOrigin} version={version} />
+          <AboutView currentOrigin={currentOrigin} />
         )}
 
       </main>
