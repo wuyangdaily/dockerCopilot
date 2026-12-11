@@ -163,7 +163,7 @@ services:
 
 ## 🤖 机器人
 - **Telegram Bot（DockUP）**：Telegram 侧由内嵌的 [DockUP](https://github.com/shui1iao/DockUP)（MIT 协议，源码在 `internal/dockup/`，许可证见 `internal/dockup/LICENSE`）提供。在面板「Bot 配置」页填 Bot Token 和 Chat ID（多个用逗号分隔，都会收到通知且都能操作）保存即生效，代理设置同样在面板里。功能包括：容器 / Compose 项目面板（状态、启动/停止/重启、删除二次确认）、定时检查镜像更新并通过按钮确认更新、手动检查全部/单个项目、多 VPS 管理（中心端 + Agent，Agent 主动连接中心端）。
-  - 多 VPS：中心端默认监听 `:8748`（面板可改），需确保远程 Agent 能访问到该端口；在面板填写「中心端公网地址」后，在 Telegram 主菜单点「➕ 添加服务器」，按生成的命令在目标服务器部署 Agent 即可。Agent 镜像默认 `ghcr.io/shui1iao/dockup:latest`，面板可改；也可以用本镜像以 Agent 模式运行（见下方示例）。
+  - 多 VPS：中心端默认监听 `:8748`（面板可改），需确保远程 Agent 能访问到该端口；在面板填写「中心端公网地址」后，在 Telegram 主菜单点「➕ 添加服务器」，按生成的命令在目标服务器部署 Agent 即可。Agent 镜像默认 `wuyangdaily/dockercopilot:dev`（本镜像以 Agent 模式运行），面板可改。
   - DockUP 数据（远程服务器列表、配对信息）保存在 `/data/dockup.json`（面板可改路径），删除远程服务器记录前会自动备份。
   - 面板自身的更新检测/自动清理/自动更新/定时备份照常工作，通知走 QQ Bot 与面板；Telegram 更新提醒只由 DockUP 推送，避免重复。面板「通知开启」关闭时，DockUP 的定时检查也会一并关闭。
 - **QQ Bot（初步支持）**：接入 QQ 官方机器人（WebSocket / Webhook 双模式），支持容器与镜像查询、更新检测与通知；消息与按钮交互按 QQ 渠道特性适配，通知精简合并以贴合官方主动消息限制。在设置页填入 AppID / AppSecret 并配置可用会话即可启用。
