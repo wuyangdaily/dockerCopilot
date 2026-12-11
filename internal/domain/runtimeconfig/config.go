@@ -1,5 +1,11 @@
 package runtimeconfig
 
+import (
+	"strconv"
+	"strings"
+	"time"
+)
+
 type Config struct {
 	Version       string                 `json:"version"`
 	Dockercopilot map[string]interface{} `json:"dockercopilot"`
@@ -23,6 +29,14 @@ func (c *Config) FillDefaults(defaults Config) {
 		// 旧默认 Agent 镜像（上游 DockUP）迁移到本镜像的 dev 标签
 		if c.Telegram["dockup_agent_image"] == "ghcr.io/shui1iao/dockup:latest" {
 			c.Telegram["dockup_agent_image"] = defaults.Telegram["dockup_agent_image"]
+		}
+		// 检查间隔旧格式（"12h"/"30m"）迁移为纯小时数（"12"/"0.5"）
+		if raw, ok := c.Telegram["dockup_check_interval"].(string); ok {
+			if _, err := strconv.ParseFloat(strings.TrimSpace(raw), 64); err != nil {
+				if d, err := time.ParseDuration(strings.TrimSpace(raw)); err == nil && d >= 0 {
+					c.Telegram["dockup_check_interval"] = strconv.FormatFloat(d.Hours(), 'f', -1, 64)
+				}
+			}
 		}
 	}
 	if c.QQBot == nil {

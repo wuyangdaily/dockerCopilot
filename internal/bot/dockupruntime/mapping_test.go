@@ -84,6 +84,14 @@ func TestBuildDockUPConfigBadInterval(t *testing.T) {
 	if _, err := buildDockUPConfig(map[string]interface{}{"dockup_check_interval": "soon"}, noEnv); err == nil {
 		t.Fatal("expected error for invalid interval")
 	}
+	// Plain panel number means hours.
+	cfg, err := buildDockUPConfig(map[string]interface{}{"dockup_check_interval": "12"}, noEnv)
+	if err != nil {
+		t.Fatalf("plain hours interval: %v", err)
+	}
+	if cfg.CheckInterval != 12*time.Hour {
+		t.Fatalf("interval = %v, want 12h", cfg.CheckInterval)
+	}
 }
 
 func TestTelegramHTTPClientProxyFromPanel(t *testing.T) {

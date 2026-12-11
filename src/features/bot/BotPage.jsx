@@ -30,7 +30,7 @@ export function Bot() {
     chatIds: '',
     updateCheckCron: '0 18 * * *',
     notifyOnUpdate: true,
-    dockupCheckInterval: '12h',
+    dockupCheckInterval: '12',
     dockupPublicUrl: '',
     dockupAgentListen: ':8748',
     dockupCleanup: true,
@@ -105,7 +105,7 @@ export function Bot() {
         chatIds: Array.isArray(telegram.chat_ids) ? telegram.chat_ids.join(',') : '',
         updateCheckCron: telegram.update_check_cron || prev.updateCheckCron,
         notifyOnUpdate: telegram.notify_on_update ?? true,
-        dockupCheckInterval: telegram.dockup_check_interval || '12h',
+        dockupCheckInterval: telegram.dockup_check_interval || '12',
         dockupPublicUrl: telegram.dockup_public_url || '',
         dockupAgentListen: telegram.dockup_agent_listen || ':8748',
         dockupCleanup: telegram.dockup_cleanup ?? true,
@@ -362,7 +362,7 @@ export function Bot() {
     chatIds: config.chatIds || '',
     updateCheckCron: config.updateCheckCron || '0 18 * * *',
     notifyOnUpdate: !!config.notifyOnUpdate,
-    dockupCheckInterval: config.dockupCheckInterval || '12h',
+    dockupCheckInterval: config.dockupCheckInterval || '12',
     dockupPublicUrl: config.dockupPublicUrl || '',
     dockupAgentListen: config.dockupAgentListen || ':8748',
     dockupCleanup: !!config.dockupCleanup,
@@ -420,7 +420,7 @@ export function Bot() {
       chatIds: raw?.chatIds ?? '',
       updateCheckCron: raw?.updateCheckCron ?? '0 18 * * *',
       notifyOnUpdate: raw?.notifyOnUpdate ?? true,
-      dockupCheckInterval: raw?.dockupCheckInterval ?? '12h',
+      dockupCheckInterval: raw?.dockupCheckInterval ?? '12',
       dockupPublicUrl: raw?.dockupPublicUrl ?? '',
       dockupAgentListen: raw?.dockupAgentListen ?? ':8748',
       dockupCleanup: raw?.dockupCleanup ?? true,
@@ -654,8 +654,8 @@ export function Bot() {
                 <Field label="Chat ID">
                   <input type="text" value={config.chatIds} onChange={(e) => handleChange('chatIds', e.target.value)} placeholder="多个用逗号分隔" className={cn(inputClass, 'font-mono')} />
                 </Field>
-                <Field label="DockUP 检查间隔">
-                  <input type="text" value={config.dockupCheckInterval} onChange={(e) => handleChange('dockupCheckInterval', e.target.value)} placeholder="12h（0 关闭自动检查）" className={cn(inputClass, 'font-mono')} />
+                <Field label="DockUP 检查间隔（小时）">
+                  <input type="number" min="0" step="any" value={config.dockupCheckInterval} onChange={(e) => handleChange('dockupCheckInterval', e.target.value)} placeholder="12（0 关闭自动检查）" className={cn(inputClass, 'font-mono')} />
                 </Field>
                 <Field label="本机名称">
                   <input type="text" value={config.dockupLocalName} onChange={(e) => handleChange('dockupLocalName', e.target.value)} placeholder="本机" className={inputClass} />

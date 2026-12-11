@@ -487,7 +487,7 @@ export default function MobileDashboardPage() {
         defaultImageAccelerator: normalizedDefaultImageAccelerator || undefined,
         updateCheckCron: configForm.enableUpdateCheck ? configForm.updateCheckCron || "0 18 * * *" : "off",
         notifyOnUpdate: configForm.notifyOnUpdate,
-        dockupCheckInterval: configForm.dockupCheckInterval || "12h",
+        dockupCheckInterval: configForm.dockupCheckInterval || "12",
         dockupPublicUrl: configForm.dockupPublicUrl,
         dockupAgentListen: configForm.dockupAgentListen || ":8748",
         dockupCleanup: configForm.dockupCleanup,

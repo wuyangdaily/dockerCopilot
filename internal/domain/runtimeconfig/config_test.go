@@ -46,8 +46,8 @@ func TestStoreReadFillsMissingSections(t *testing.T) {
 	if cfg.Dockercopilot == nil {
 		t.Fatal("Dockercopilot = nil, want defaults")
 	}
-	if cfg.Telegram["dockup_check_interval"] != "12h" {
-		t.Fatalf("dockup_check_interval = %#v, want default 12h", cfg.Telegram["dockup_check_interval"])
+	if cfg.Telegram["dockup_check_interval"] != "12" {
+		t.Fatalf("dockup_check_interval = %#v, want default 12", cfg.Telegram["dockup_check_interval"])
 	}
 	if cfg.Telegram["dockup_agent_listen"] != ":8748" {
 		t.Fatalf("dockup_agent_listen = %#v, want :8748", cfg.Telegram["dockup_agent_listen"])

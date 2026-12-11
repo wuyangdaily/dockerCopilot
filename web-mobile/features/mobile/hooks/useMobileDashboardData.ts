@@ -51,7 +51,7 @@ export type ConfigFormState = {
 export const initialConfigForm: ConfigFormState = {
   botToken: "",
   chatIds: "",
-  dockupCheckInterval: "12h",
+  dockupCheckInterval: "12",
   dockupPublicUrl: "",
   dockupAgentListen: ":8748",
   dockupCleanup: true,
@@ -202,7 +202,7 @@ export function useMobileDashboardData() {
             setConfigForm({
               botToken: cfg.telegram?.bot_token ?? "",
               chatIds: (cfg.telegram?.chat_ids ?? []).join(", "),
-              dockupCheckInterval: cfg.telegram?.dockup_check_interval || "12h",
+              dockupCheckInterval: cfg.telegram?.dockup_check_interval || "12",
               dockupPublicUrl: cfg.telegram?.dockup_public_url || "",
               dockupAgentListen: cfg.telegram?.dockup_agent_listen || ":8748",
               dockupCleanup: cfg.telegram?.dockup_cleanup ?? true,

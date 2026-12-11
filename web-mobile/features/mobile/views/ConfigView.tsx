@@ -160,12 +160,14 @@ export function ConfigView(props: ConfigViewProps) {
                   className={inputClass()}
                 />
               </Field>
-              <Field label="DockUP 检查间隔">
+              <Field label="DockUP 检查间隔（小时）">
                 <input
-                  type="text"
+                  type="number"
+                  min="0"
+                  step="any"
                   value={configForm.dockupCheckInterval}
                   onChange={(event) => setConfigForm((prev) => ({ ...prev, dockupCheckInterval: event.target.value }))}
-                  placeholder="12h（0 关闭自动检查）"
+                  placeholder="12（0 关闭自动检查）"
                   className={inputClass()}
                 />
               </Field>

@@ -81,7 +81,7 @@ export function ThemeProvider({ children }) {
           chatIds: Array.isArray(telegram.chat_ids) ? telegram.chat_ids.join(',') : '',
           updateCheckCron: telegram.update_check_cron || '0 18 * * *',
           notifyOnUpdate: telegram.notify_on_update ?? true,
-          dockupCheckInterval: telegram.dockup_check_interval || '12h',
+          dockupCheckInterval: telegram.dockup_check_interval || '12',
           dockupPublicUrl: telegram.dockup_public_url || '',
           dockupAgentListen: telegram.dockup_agent_listen || ':8748',
           dockupCleanup: telegram.dockup_cleanup ?? true,

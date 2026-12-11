@@ -354,13 +354,14 @@ func (l *ConfigLogic) SaveConfig(req *types.BotConfigReq) (resp *types.Resp, err
 		}
 		return existingString(cfg.Telegram, key, fallback)
 	}
-	dockupCheckInterval := dockupString("dockupCheckInterval", req.DockupCheckInterval, "dockup_check_interval", "12h")
+	dockupCheckInterval := dockupString("dockupCheckInterval", req.DockupCheckInterval, "dockup_check_interval", "12")
 	if dockupCheckInterval == "" {
-		dockupCheckInterval = "12h"
+		dockupCheckInterval = "12"
 	}
-	if _, err := parseDockupInterval(dockupCheckInterval); err != nil {
+	normalizedInterval, err := normalizeDockupInterval(dockupCheckInterval)
+	if err != nil {
 		resp.Code = 400
-		resp.Msg = "DockUP 检查间隔无效: " + err.Error() + "（例：12h、30m，0 表示关闭自动检查）"
+		resp.Msg = "DockUP 检查间隔无效: " + err.Error() + "（填小时数，如 12；0 表示关闭自动检查）"
 		resp.Data = map[string]interface{}{}
 		return resp, nil
 	}
@@ -383,7 +384,7 @@ func (l *ConfigLogic) SaveConfig(req *types.BotConfigReq) (resp *types.Resp, err
 		resp.Data = map[string]interface{}{}
 		return resp, nil
 	}
-	cfg.Telegram["dockup_check_interval"] = dockupCheckInterval
+	cfg.Telegram["dockup_check_interval"] = normalizedInterval
 	cfg.Telegram["dockup_public_url"] = dockupPublicURL
 	cfg.Telegram["dockup_agent_listen"] = dockupAgentListen
 	cfg.Telegram["dockup_cleanup"] = requestBoolOrExisting(req, "dockupCleanup", req.DockupCleanup, cfg.Telegram, "dockup_cleanup", true)
@@ -733,20 +734,23 @@ func toInt(v interface{}, fallback int) int {
 	return fallback
 }
 
-// parseDockupInterval validates a DockUP check interval: a Go duration
-// ("12h", "30m") or a plain number of seconds; 0 disables periodic checks.
-func parseDockupInterval(v string) (time.Duration, error) {
+// normalizeDockupInterval validates a DockUP check interval and returns it
+// as a plain number of hours ("12"). Plain numbers already mean hours;
+// legacy duration strings ("12h", "30m") are converted. 0 disables checks.
+func normalizeDockupInterval(v string) (string, error) {
 	v = strings.TrimSpace(v)
+	if hours, err := strconv.ParseFloat(v, 64); err == nil {
+		if hours < 0 {
+			return "", fmt.Errorf("间隔不能为负数")
+		}
+		return strconv.FormatFloat(hours, 'f', -1, 64), nil
+	}
 	d, err := time.ParseDuration(v)
 	if err != nil {
-		seconds, convErr := strconv.Atoi(v)
-		if convErr != nil {
-			return 0, err
-		}
-		d = time.Duration(seconds) * time.Second
+		return "", err
 	}
 	if d < 0 {
-		return 0, fmt.Errorf("间隔不能为负数")
+		return "", fmt.Errorf("间隔不能为负数")
 	}
-	return d, nil
+	return strconv.FormatFloat(d.Hours(), 'f', -1, 64), nil
 }

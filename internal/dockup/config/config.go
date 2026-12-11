@@ -149,6 +149,20 @@ func ParseInterval(v string) (time.Duration, error) {
 	return d, nil
 }
 
+// ParseIntervalHours parses a panel check interval: a plain number means
+// hours ("12" = 12h, "0.5" = 30m, "0" disables). Legacy duration strings
+// ("12h", "30m") are still accepted.
+func ParseIntervalHours(v string) (time.Duration, error) {
+	v = strings.TrimSpace(v)
+	if hours, err := strconv.ParseFloat(v, 64); err == nil {
+		if hours < 0 {
+			return 0, fmt.Errorf("interval must be greater than or equal to 0")
+		}
+		return time.Duration(hours * float64(time.Hour)), nil
+	}
+	return ParseInterval(v)
+}
+
 // ParseAgents parses the static agent list format
 // "id|url|display name|token,..." (url may be empty for reverse agents).
 func ParseAgents(raw string) []AgentConfig {

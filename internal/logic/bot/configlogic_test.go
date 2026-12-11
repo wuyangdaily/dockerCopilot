@@ -114,8 +114,8 @@ func TestSaveConfigPersistsDockUPFields(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Read() error = %v", err)
 	}
-	if cfg.Telegram["dockup_check_interval"] != "30m" {
-		t.Fatalf("dockup_check_interval = %#v, want 30m", cfg.Telegram["dockup_check_interval"])
+	if cfg.Telegram["dockup_check_interval"] != "0.5" {
+		t.Fatalf("dockup_check_interval = %#v, want 0.5", cfg.Telegram["dockup_check_interval"])
 	}
 	if cfg.Telegram["dockup_public_url"] != "http://192.0.2.1:8748" {
 		t.Fatalf("dockup_public_url = %#v, want trimmed URL", cfg.Telegram["dockup_public_url"])
@@ -155,7 +155,7 @@ func TestSaveConfigPreservesDockUPFieldsWhenMissing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Read() error = %v", err)
 	}
-	if got.Telegram["dockup_check_interval"] != "30m" {
+	if got.Telegram["dockup_check_interval"] != "0.5" {
 		t.Fatalf("dockup_check_interval = %#v, want preserved 30m", got.Telegram["dockup_check_interval"])
 	}
 	if got.Telegram["dockup_public_url"] != "http://192.0.2.1:8748" {

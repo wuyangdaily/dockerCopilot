@@ -29,7 +29,7 @@ func Default(secretKey string) Config {
 			"bot_token": "",
 			"chat_ids":  []string{},
 			// DockUP (Telegram) settings, edited from the panel Bot page.
-			"dockup_check_interval":     "12h",
+			"dockup_check_interval":     "12",
 			"dockup_public_url":         "",
 			"dockup_agent_listen":       ":8748",
 			"dockup_cleanup":            true,

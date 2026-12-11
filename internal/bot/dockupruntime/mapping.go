@@ -74,8 +74,17 @@ func buildDockUPConfig(tg map[string]interface{}, getenv func(string) string) (d
 		cfg.TelegramChatID = cfg.TelegramChatIDs[0]
 	}
 
-	intervalRaw := firstNonEmpty(str("dockup_check_interval"), getenv("CHECK_INTERVAL"), "12h")
-	interval, err := dockupconfig.ParseInterval(intervalRaw)
+	// Panel value is a plain number of hours ("12"); the CHECK_INTERVAL env
+	// fallback keeps upstream duration/seconds semantics.
+	var interval time.Duration
+	var err error
+	if panelInterval := str("dockup_check_interval"); panelInterval != "" {
+		interval, err = dockupconfig.ParseIntervalHours(panelInterval)
+	} else if envInterval := getenv("CHECK_INTERVAL"); envInterval != "" {
+		interval, err = dockupconfig.ParseInterval(envInterval)
+	} else {
+		interval = 12 * time.Hour
+	}
 	if err != nil {
 		return cfg, fmt.Errorf("dockup_check_interval: %w", err)
 	}
