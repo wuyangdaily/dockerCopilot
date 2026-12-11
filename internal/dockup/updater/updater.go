@@ -533,6 +533,10 @@ func (u *Updater) applyUpdate(parent context.Context, p pendingUpdate) {
 		ctx, cancel := context.WithTimeout(parent, u.cfg.Timeout)
 		defer cancel()
 		u.log.Info("updating container", "container", p.Container.Name, "image", p.Container.Image, "old", p.OldVersion.Display(), "new", p.NewVersion.Display())
+		if err := u.docker.PullImage(ctx, p.Container.Image); err != nil {
+			_ = u.bot.EditMessage(parent, p.MessageID, formatFailed(p, err))
+			return
+		}
 		helperID, err := u.docker.RunSelfUpdateHelper(ctx, p.Container.Image, p.Container.ID, p.Container.Image, u.cfg.Cleanup)
 		if err != nil {
 			_ = u.bot.EditMessage(parent, p.MessageID, formatFailed(p, err))
@@ -565,6 +569,9 @@ func (u *Updater) applyUpdateOnce(parent context.Context, p pendingUpdate) error
 
 	u.log.Info("updating container", "container", p.Container.Name, "image", p.Container.Image, "old", p.OldVersion.Display(), "new", p.NewVersion.Display())
 	if p.AgentID == "" && (p.Container.Name == "dockup" || dockerx.IsSelfContainer(p.Container.ID)) {
+		if err := u.docker.PullImage(ctx, p.Container.Image); err != nil {
+			return err
+		}
 		_, err := u.docker.RunSelfUpdateHelper(ctx, p.Container.Image, p.Container.ID, p.Container.Image, u.cfg.Cleanup)
 		return err
 	}

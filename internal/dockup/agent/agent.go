@@ -8,7 +8,6 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"os"
 	"strings"
 	"time"
 
@@ -157,6 +156,10 @@ func (s *Server) handleContainerUpdate(w http.ResponseWriter, r *http.Request) {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 			defer cancel()
 			time.Sleep(500 * time.Millisecond)
+			if err := s.docker.PullImage(ctx, req.Image); err != nil {
+				s.log.Warn("remote self update pull failed", "container", id, "image", req.Image, "error", err)
+				return
+			}
 			if _, err := s.docker.RunSelfUpdateHelper(ctx, req.Image, id, req.Image, req.Cleanup); err != nil {
 				s.log.Warn("remote self update helper failed", "container", id, "image", req.Image, "error", err)
 			}
@@ -172,13 +175,7 @@ func (s *Server) handleContainerUpdate(w http.ResponseWriter, r *http.Request) {
 }
 
 func isCurrentContainerID(id string) bool {
-	hostname, err := os.Hostname()
-	if err != nil {
-		return false
-	}
-	id = normalizeID(id)
-	hostname = normalizeID(hostname)
-	return id != "" && hostname != "" && strings.HasPrefix(id, hostname)
+	return dockerx.IsSelfContainer(id)
 }
 
 func (s *Server) handleProjectAction(w http.ResponseWriter, r *http.Request) {

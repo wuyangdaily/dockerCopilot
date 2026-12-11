@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -53,20 +54,59 @@ func New(log *slog.Logger) (*Client, error) {
 
 func (c *Client) Close() error { return nil }
 
-// IsSelfContainer reports whether id is the container this process runs in
-// (Docker sets the hostname to the short container ID by default). Used to
-// route updates of the merged dockerCopilot+DockUP container through the
-// self-update helper instead of stopping ourselves mid-update. It returns
-// false when a custom hostname is configured, in which case callers fall
-// back to the legacy container-name check.
+// IsSelfContainer reports whether id is the container this process runs in.
+// Used to route updates of the merged dockerCopilot+DockUP container through
+// the self-update helper instead of stopping ourselves mid-update.
+//
+// The hostname check alone is not enough: Docker only defaults the hostname
+// to the short container ID, and a recreate that copies the old Config (as
+// UpdateContainer does) leaves a stale hostname behind, after which the
+// process no longer recognises itself and would stop its own container.
+// So also look for our own container ID in /proc/self/mountinfo and
+// /proc/self/cgroup, which name it regardless of the hostname.
 func IsSelfContainer(id string) bool {
-	hostname, err := os.Hostname()
-	if err != nil {
+	id = normalizeContainerID(id)
+	if id == "" {
 		return false
 	}
-	id = strings.TrimPrefix(strings.ToLower(strings.TrimSpace(id)), "sha256:")
-	hostname = strings.TrimPrefix(strings.ToLower(strings.TrimSpace(hostname)), "sha256:")
-	return id != "" && hostname != "" && strings.HasPrefix(id, hostname)
+	if hostname, err := os.Hostname(); err == nil {
+		if h := normalizeContainerID(hostname); h != "" && strings.HasPrefix(id, h) {
+			return true
+		}
+	}
+	for _, path := range []string{"/proc/self/mountinfo", "/proc/self/cgroup"} {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			continue
+		}
+		if containerIDInProc(string(data), id) {
+			return true
+		}
+	}
+	return false
+}
+
+func normalizeContainerID(id string) string {
+	return strings.TrimPrefix(strings.ToLower(strings.TrimSpace(id)), "sha256:")
+}
+
+var containerIDPattern = regexp.MustCompile(`[0-9a-f]{64}`)
+
+// containerIDInProc reports whether proc content (mountinfo or cgroup)
+// mentions the given container ID. The ID appears in bind-mount sources
+// such as /var/lib/docker/containers/<id>/resolv.conf and in cgroup paths
+// such as /docker/<id> or docker-<id>.scope.
+func containerIDInProc(content, id string) bool {
+	id = normalizeContainerID(id)
+	if len(id) < 12 {
+		return false
+	}
+	for _, found := range containerIDPattern.FindAllString(strings.ToLower(content), -1) {
+		if strings.HasPrefix(found, id) || strings.HasPrefix(id, found) {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *Client) RunningContainers(ctx context.Context) ([]ContainerInfo, error) {
@@ -148,10 +188,22 @@ func (c *Client) UpdateContainer(ctx context.Context, id string, imageRef string
 	if imageRef != "" {
 		body["Image"] = imageRef
 	}
+	// A hostname equal to the old short container ID is Docker's default,
+	// not a user choice: drop it so the new container gets its own ID as
+	// hostname instead of a stale one.
+	if h := normalizeContainerID(str(body["Hostname"])); h != "" && strings.HasPrefix(normalizeContainerID(oldID), h) {
+		delete(body, "Hostname")
+	}
 	hostCfg, _ := inspect["HostConfig"].(map[string]any)
-	networking := buildNetworkingConfig(inspect["NetworkSettings"])
 	body["HostConfig"] = hostCfg
-	body["NetworkingConfig"] = networking
+	// Endpoint config conflicts with host/none/container network modes
+	// (dockerCopilot is typically deployed with --network host), so only
+	// carry it over for ordinary bridge-style networks.
+	switch mode := str(hostCfg["NetworkMode"]); {
+	case mode == "host" || mode == "none" || strings.HasPrefix(mode, "container:"):
+	default:
+		body["NetworkingConfig"] = buildNetworkingConfig(inspect["NetworkSettings"])
+	}
 
 	if err := c.postEmpty(ctx, "/containers/"+url.PathEscape(oldID)+"/stop?t=30"); err != nil {
 		return oldID, "", fmt.Errorf("stop container %s: %w", oldName, err)
@@ -230,7 +282,7 @@ func (c *Client) RunSelfUpdateHelper(ctx context.Context, helperImage, targetID,
 		"HostConfig": map[string]any{
 			"Binds":       []string{"/var/run/docker.sock:/var/run/docker.sock"},
 			"AutoRemove":  true,
-			"NetworkMode": "container:" + targetID,
+			"NetworkMode": "none",
 		},
 	}
 	var created createResp
