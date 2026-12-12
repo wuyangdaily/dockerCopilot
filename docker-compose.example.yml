@@ -3,7 +3,6 @@ services:
     image: wuyangdaily/dockercopilot:latest
     container_name: dockercopilot
     restart: unless-stopped
-    privileged: true
     network_mode: host
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
