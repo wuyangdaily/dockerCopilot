@@ -94,6 +94,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             VERSION=${{ steps.tags.outputs.version }}
+            SOURCE=${{ github.server_url }}/${{ github.repository }}
           tags: ${{ steps.tags.outputs.tags }}
           push: true
           provenance: false
