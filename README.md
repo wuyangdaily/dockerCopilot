@@ -104,11 +104,8 @@ services:
       # /data 为必须持久化的目录：Bot 配置、备份、图标和自更新结果均在其中
       - ./data:/data
     environment:
-      DOCKER_HOST: unix:///var/run/docker.sock
       # 直接在这里设置登录密钥，务必替换示例值，不要使用默认值
       secretKey: please-change-me-to-a-long-random-secret
-      BACKUP_DIR: /data/backups
-      WORKDIR: /app
 ```
 
 > ⚠️ **务必挂载 `/data`**：Telegram/QQ Bot 配置、备份文件、图标和镜像自更新结果都保存在 `/data` 中，未挂载时容器重建会导致配置丢失（旧版本存放于 `/app/config` 的配置会在启动时自动迁移到 `/data/config`）。Bot 的 Token、通知开关等请在面板「Bot 配置」页设置，环境变量方式不受支持。
@@ -147,13 +144,15 @@ DockerCopilot 同时提供两套适合手机访问的入口，可按使用场景
 推荐直接使用 host 网络，WebUI 链接更稳定，也更适合 NAS / 家用服务器。
 
 ### 常用环境变量
+
+除 `secretKey` 外，`DOCKER_HOST`、`BACKUP_DIR`、`WORKDIR`、`TZ` 镜像里都已内置默认值，部署时无需再写，需要改时再显式设置覆盖即可。
 | 变量 | 说明 |
 | --- | --- |
 | `secretKey` | Compose `environment` 中直接设置的 Web 登录密钥，建议使用至少 16 位随机字符串；不要使用示例值 |
 | `TZ` | 时区，默认 `Asia/Shanghai`（镜像内置），一般无需设置 |
-| `DOCKER_HOST` | Docker socket 地址，通常为 `unix:///var/run/docker.sock` |
-| `BACKUP_DIR` | 备份目录，建议 `/data/backups` |
-| `WORKDIR` | 程序工作目录，通常为 `/app` |
+| `DOCKER_HOST` | Docker socket 地址，默认 `unix:///var/run/docker.sock`（镜像内置），一般无需设置 |
+| `BACKUP_DIR` | 备份目录，默认 `/data/backups`（镜像内置），一般无需设置 |
+| `WORKDIR` | 程序工作目录，默认 `/app`（镜像内置），一般无需设置 |
 | `DOCKERCOPILOT_BOT_CONFIG` | Bot 配置文件路径，默认 `/data/config/config.json`，一般无需修改 |
 | `DOCKERCOPILOT_CONFIG_FILE_MODE` | `config.json` 文件权限（八进制），默认 `666` 便于宿主机文管直接查看编辑；注重私密性可设为 `600` |
 | `PUID` / `PGID` | 设置后 `config.json` 及所在目录的属主会指定为该 UID/GID，适合把配置归属到 NAS 登录账号 |
