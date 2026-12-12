@@ -130,6 +130,21 @@ PC 管理端： http://宿主机IP:12712/p
 
 - 如果使用 bridge 网络，请先确认已正确映射 `12712:12712`
 
+### 或者直接 docker run
+
+不用 Compose 也可以一条命令部署（把 `你的密码` 换成自己的登录密钥）：
+
+```bash
+docker run -d \
+  --name dockercopilot \
+  -v ~/dockercopilot/data:/data \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e secretKey=你的密码 \
+  --restart=always \
+  --network=host \
+  wuyangdaily/dockercopilot:latest
+```
+
 ## 📱 双手机端 UI 适配
 DockerCopilot 同时提供两套适合手机访问的入口，可按使用场景选择：
 
