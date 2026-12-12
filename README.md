@@ -4,10 +4,36 @@
   <img alt="License: AGPLv3" src="https://shields.io/badge/License-AGPL%20v3-blue.svg">
 </a>
 
-> 🛠️ 维护版：`2.1.40`
+> 🛠️ 维护版：`3.0.0`
 > ❤️ 基于原作者 [onlyLTY/dockerCopilot](https://github.com/onlyLTY/dockerCopilot) 持续演进，感谢原作者开源贡献。
 
 DockerCopilot 是一个面向日常运维的 Docker 管理工具，提供 🖥️ **Web 面板** + 📱 **Mobile 面板** + 🤖 **Telegram Bot（DockUP）** + 🐧 **QQ Bot**，适合 NAS、Linux 主机和家庭服务器统一管理容器、镜像、日志、备份与更新。
+
+## ✨ 3.0.0 看点
+
+本版本基于原项目持续演进，重点把 Telegram 侧整体换成 DockUP 并做了一轮体验与稳定性优化：
+
+### 🤖 Telegram Bot 换成 DockUP
+- 删除原 Telegram Bot 实现，完整内嵌 [DockUP](https://github.com/shui1iao/DockUP)（含多 VPS 中心端 + Agent、配对、远程管理），Web 面板、QQ Bot、定时任务保留不变
+- DockUP 直接读取面板「Bot 配置」：Token、Chat ID、代理在面板填好保存即生效（热重载），不用再配环境变量；旧 Bot 专属配置项已清理
+- 支持多个 Chat ID（逗号分隔）：通知广播到全部会话，每个会话都能操作且互不干扰
+- 面板新增 DockUP 专属配置：检查间隔（直接填小时数，如 `12`，旧 `12h` 格式自动转换）、中心端公网地址、Agent 监听端口、更新后清理旧镜像、启动消息、数据路径、本机名称、静态 Agent、Agent 镜像（默认 `wuyangdaily/dockercopilot:latest`，旧默认值自动迁移）
+- 自动检查镜像更新：启动时查一轮，之后按间隔定时检查本机与远程 VPS 的容器 / Compose 项目，发现更新在 Telegram 推送带确认按钮的提醒，确认后才更新；手动 / 批量检查保留
+- Telegram 更新提醒只由 DockUP 推送，避免和面板通知重复；面板通知关闭时 DockUP 定时检查一并关闭
+
+### 🔄 自更新更可靠
+- 修复 TG 里更新自身容器卡死：自身识别改读 `/proc/self/mountinfo` / cgroup 中的容器 ID，不再依赖 hostname，重建过、设过 hostname 都能认出自己并走接力容器流程
+- 接力容器启动前先拉取新镜像，保证接力逻辑跑的是新代码；接力容器改无网络模式，只依赖 docker.sock
+- host 网络部署下重建不再带冲突的网络端点配置；重建时清掉过期的旧 hostname
+- 更新后清理旧镜像改同步执行，修复自更新完旧镜像变悬空镜像不删除的问题
+- 修复 DockUP 检查更新时临时容器遗留匿名卷、越查卷越多的的问题
+
+### 🖥️ 面板与部署体验
+- PC 管理端入口改为 `/p`（旧 `/manager` 自动重定向），移动端仍为 `/m`，根路径按设备自动跳转
+- 时区默认 `Asia/Shanghai`（代码与镜像内置），部署示例和 Agent 安装命令不再需要设置 `TZ`，显式设置仍可覆盖
+- 关于页 GitHub / 反馈链接改为本仓库；移除程序更新卡片、上传二进制更新等入口，更新统一走拉取新镜像（或 TG 自更新）
+- 镜像发布 `linux/amd64` + `linux/arm64` 双架构，推送 `main` 自动构建并打 `:latest` 与 `:v<版本号>` 标签
+- 镜像标签规范化：移除 `authors`，新增 `org.opencontainers.image.source` 与 `org.opencontainers.image.version`
 
 ## ✨ 2.1.40 看点
 - 🤖 修复 Telegram / QQ 机器人更新 DockerCopilot 自身时被错误拦截的问题，检测到自身容器后改走已有的镜像接力自更新流程
@@ -60,7 +86,7 @@ wuyangdaily/dockercopilot:latest
 
 ```bash
 mkdir -p dockercopilot && cd dockercopilot
-curl -fsSLO https://raw.githubusercontent.com/ifsherlock/dockerCopilot/latest/docker-compose.example.yml
+curl -fsSLO https://raw.githubusercontent.com/wuyangdaily/dockerCopilot/main/docker-compose.example.yml
 ```
 
 2. 将 `docker-compose.example.yml` 重命名为 `docker-compose.yml`，并直接修改 `environment.secretKey`。推荐使用下面的配置：
@@ -171,9 +197,8 @@ services:
 ## 📦 更新说明
 - 容器更新：支持 Web / Bot / 批量更新
 - **普通容器自动更新**：自动更新调度器只处理普通容器，主动跳过 DockerCopilot 自身，避免定时任务在控制面板重启时失去控制权。
-- **面板自身更新（镜像级）**：在 Web 或 QQ 的容器更新交互中选择 DockerCopilot 自身时，使用专用接力流程；在 Telegram（DockUP）中更新自身容器时走 DockUP 的自更新接力容器（停旧建新，保留原有配置与挂载）：拉取新镜像 → 启动一次性接力容器 → 停旧建新（保留原有配置、hostname 和挂载）→ 启动校验，失败自动回滚，结果通过 Bot 推送。服务会短暂中断，建议单独更新自身，不要与其他容器并行批量更新。
+- **面板自身更新（镜像级）**：在 Web 或 QQ 的容器更新交互中选择 DockerCopilot 自身时，使用专用接力流程；在 Telegram（DockUP）中更新自身容器时走 DockUP 的自更新接力容器（停旧建新，保留原有配置与挂载）：拉取新镜像 → 启动一次性接力容器 → 停旧建新（保留原有配置与挂载）→ 启动校验，失败自动回滚，结果通过 Bot 推送。服务会短暂中断，建议单独更新自身，不要与其他容器并行批量更新。
 - **手动更新 DockerCopilot 镜像**：如果机器人不可用，在 Compose 目录执行 `docker compose pull dockercopilot && docker compose up -d --no-deps dockercopilot`。
-- 二进制热替换：关于页保留"拉取二进制更新"作为降级方案，适合 socket 受限场景（注意：该方式不更新镜像基础层）
 - 黑名单：可避免误更新关键容器
 
 架构规则见 [更新状态与前端拆分架构](docs/architecture/update-state.md)。更新检测、黑名单统计和概览数字以后端 `UpdateStore`、`blacklist.Matcher`、`summary` 为统一口径，前端只做筛选和展示。
@@ -203,7 +228,7 @@ AGPL v3.0 的主要要求：
 - **网络使用也需提供源码**（AGPL 相较 GPL 的核心条款）：即使不分发二进制，只要通过网络向用户提供本软件的服务，也必须向这些用户提供对应的完整源代码。
 - **标注改动**：对源码的修改需注明修改者与修改说明。
 
-完整源代码：<https://github.com/ifsherlock/dockerCopilot>
+完整源代码：<https://github.com/wuyangdaily/dockerCopilot>
 上游项目：<https://github.com/onlyLTY/dockerCopilot>
 
 许可证全文见 [LICENSE](LICENSE)。
