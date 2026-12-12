@@ -11,6 +11,7 @@ import (
 	"github.com/onlyLTY/dockerCopilot/internal/svc"
 	"github.com/zeromicro/go-zero/core/logx"
 	"io"
+	"strings"
 	"time"
 )
 
@@ -195,6 +196,7 @@ func UpdateContainer(serviceContext *svc.ServiceContext, id string, name string,
 	if newImageID != "" {
 		serviceContext.SetHubImageUpdate(newImageID, false)
 	}
+	cleanupOldImageAfterUpdate(serviceContext, oldImageID, newImageID)
 	oldTaskProgress.Message = "更新成功"
 	oldTaskProgress.DetailMsg = "更新成功"
 	oldTaskProgress.Percentage = 100
@@ -202,6 +204,48 @@ func UpdateContainer(serviceContext *svc.ServiceContext, id string, name string,
 	serviceContext.UpdateProgress(taskID, oldTaskProgress)
 	serviceContext.AddOperationLog("container", "更新容器完成", name)
 	return nil
+}
+
+// cleanupOldImageAfterUpdate removes the image the container ran before the
+// update, mirroring DockUP's Telegram update cleanup. It follows the panel's
+// "更新后清理旧镜像" toggle (telegram.dockup_cleanup, default on). Removal is
+// best-effort: if another container still uses the old image, Docker refuses
+// and the image is kept.
+func cleanupOldImageAfterUpdate(serviceContext *svc.ServiceContext, oldImageID, newImageID string) {
+	if oldImageID == "" || oldImageID == newImageID || !cleanupOldImageEnabled() {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if _, err := serviceContext.DockerClient.ImageRemove(ctx, oldImageID, image.RemoveOptions{Force: false, PruneChildren: true}); err != nil {
+		logx.Errorf("cleanup old image %s after update failed: %v", oldImageID, err)
+		serviceContext.AddOperationLog("container", "更新容器清理旧镜像失败", err.Error())
+		return
+	}
+	serviceContext.AddOperationLog("container", "更新容器清理旧镜像完成", oldImageID)
+}
+
+func cleanupOldImageEnabled() bool {
+	cfg, err := svc.LoadRuntimeConfigForRead()
+	if err != nil {
+		return true
+	}
+	return panelBool(cfg.Telegram["dockup_cleanup"], true)
+}
+
+func panelBool(v interface{}, fallback bool) bool {
+	switch value := v.(type) {
+	case bool:
+		return value
+	case string:
+		switch strings.ToLower(strings.TrimSpace(value)) {
+		case "true", "1", "yes", "on":
+			return true
+		case "false", "0", "no", "off":
+			return false
+		}
+	}
+	return fallback
 }
 
 func decodePullResp(reader io.Reader, ctx *svc.ServiceContext, taskID string) (err error) {
