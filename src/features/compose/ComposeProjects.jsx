@@ -181,9 +181,9 @@ export function ComposeProjects({ focusProject = '' }) {
     }
   }
 
-  const addServiceQuickLink = (item) => {
+  const addServiceQuickLink = async (item) => {
     try {
-      const url = addProjectContainerQuickLink(item)
+      const url = await addProjectContainerQuickLink(item)
       setMessage(`已添加快捷导航：${url}`)
     } catch (err) {
       setMessage(err.message || '添加快捷导航失败')

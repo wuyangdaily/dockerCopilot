@@ -29,6 +29,7 @@ import { useResizableTableColumns } from '../hooks/useResizableTableColumns.js'
 import icons8Img from '../assets/icons8.png'
 import { IconWithFallback } from './IconWithFallback.jsx'
 import { quickLinkId } from '../utils/quickLinks.js'
+import { addManualQuickLink } from '../utils/quickLinkPrefs.js'
 
 // 格式化运行时间为中文
 function formatRunningTime(runningTime) {
@@ -2403,14 +2404,6 @@ function ContainerDetailModal({ container, onClose, onRename, onUpdate, onAction
     }
     try {
       const quickIconUrl = resolveContainerCustomIconUrl(currentContainer, customIcons) || await resolveFaviconFallback(url) || ''
-      const key = 'docker_copilot_overview_quick_links'
-      const parsed = JSON.parse(localStorage.getItem(key) || '{}')
-      const prefs = {
-        order: Array.isArray(parsed.order) ? parsed.order : [],
-        hidden: parsed.hidden && typeof parsed.hidden === 'object' ? parsed.hidden : {},
-        deleted: parsed.deleted && typeof parsed.deleted === 'object' ? parsed.deleted : {},
-        manual: Array.isArray(parsed.manual) ? parsed.manual : [],
-      }
       const link = {
         id: quickLinkId(currentContainer),
         name: currentContainer.name,
@@ -2420,13 +2413,7 @@ function ContainerDetailModal({ container, onClose, onRename, onUpdate, onAction
         iconUrl: quickIconUrl,
         container: currentContainer.id,
       }
-      prefs.manual = prefs.manual.filter(item => item.id !== link.id).concat(link)
-      delete prefs.hidden[link.id]
-      delete prefs.deleted[link.id]
-      if (!prefs.order.includes(link.id)) prefs.order.push(link.id)
-      localStorage.setItem(key, JSON.stringify(prefs))
-      window.dispatchEvent(new Event('storage'))
-      window.dispatchEvent(new CustomEvent('docker-copilot-quick-links-updated'))
+      await addManualQuickLink(link)
       setQuickLinkState('已添加到快捷导航')
     } catch (error) {
       setQuickLinkState(error.message || '添加失败')

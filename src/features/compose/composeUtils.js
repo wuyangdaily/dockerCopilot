@@ -1,4 +1,5 @@
 import { quickLinkId } from '../../utils/quickLinks.js'
+import { addManualQuickLink } from '../../utils/quickLinkPrefs.js'
 
 export function sanitizeComposeProjectName(value) {
   return String(value || '').trim().toLowerCase().replace(/[^a-z0-9_. -]/g, '').replace(/[ .]+/g, '-').replace(/^[-_]+|[-_]+$/g, '') || 'app'
@@ -161,17 +162,9 @@ export function inferContainerWebUrl(item) {
   return ''
 }
 
-export function addProjectContainerQuickLink(item) {
+export async function addProjectContainerQuickLink(item) {
   const url = inferContainerWebUrl(item)
   if (!url) throw new Error('没有可用 Web URL')
-  const key = 'docker_copilot_overview_quick_links'
-  const parsed = JSON.parse(localStorage.getItem(key) || '{}')
-  const prefs = {
-    order: Array.isArray(parsed.order) ? parsed.order : [],
-    hidden: parsed.hidden && typeof parsed.hidden === 'object' ? parsed.hidden : {},
-    deleted: parsed.deleted && typeof parsed.deleted === 'object' ? parsed.deleted : {},
-    manual: Array.isArray(parsed.manual) ? parsed.manual : [],
-  }
   const id = quickLinkId(item)
   const link = {
     id,
@@ -181,12 +174,6 @@ export function addProjectContainerQuickLink(item) {
     image: item.image || '',
     container: item.id || '',
   }
-  prefs.manual = prefs.manual.filter(existing => existing.id !== id).concat(link)
-  delete prefs.hidden[id]
-  delete prefs.deleted[id]
-  if (!prefs.order.includes(id)) prefs.order.push(id)
-  localStorage.setItem(key, JSON.stringify(prefs))
-  window.dispatchEvent(new Event('storage'))
-  window.dispatchEvent(new CustomEvent('docker-copilot-quick-links-updated'))
+  await addManualQuickLink(link)
   return url
 }

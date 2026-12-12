@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState } from 'react'
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Activity, Box, Database, Globe2, GripVertical, HardDrive, Package, Plus, RefreshCw, RotateCcw, Server, Trash2 } from 'lucide-react'
 import { overviewAPI, containerAPI, imageAPI } from '../api/client.js'
@@ -6,29 +6,15 @@ import { cn } from '../utils/cn.js'
 import { getCachedFavicon, getContainerImageRef, getContainerWebUrl, resolveContainerBuiltInIconUrl, resolveContainerCustomIconUrl, resolveFaviconFallback } from '../utils/containerIcons.js'
 import { IconWithFallback } from './IconWithFallback.jsx'
 import { quickLinkId } from '../utils/quickLinks.js'
+import {
+  fetchServerQuickLinkPrefs,
+  isEmptyQuickLinkPrefs,
+  loadLocalQuickLinkPrefs,
+  saveLocalQuickLinkPrefs,
+  saveServerQuickLinkPrefs,
+} from '../utils/quickLinkPrefs.js'
 
-const quickLinkPrefsKey = 'docker_copilot_overview_quick_links'
-
-function loadQuickLinkPrefs() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(quickLinkPrefsKey) || '{}')
-    const manual = Array.isArray(parsed.manual) ? parsed.manual : []
-    const migrateMap = new Map(manual.map(link => [String(link?.id || ''), quickLinkId(link)]).filter(([oldId, nextId]) => oldId && nextId))
-    const migrateRecord = (value) => Object.fromEntries(Object.entries(value && typeof value === 'object' ? value : {}).map(([key, item]) => [migrateMap.get(key) || key, item]))
-    return {
-      order: Array.from(new Set((Array.isArray(parsed.order) ? parsed.order : []).map(item => migrateMap.get(item) || item))),
-      hidden: migrateRecord(parsed.hidden),
-      deleted: migrateRecord(parsed.deleted),
-      manual: manual.map(link => ({ ...link, id: quickLinkId(link) })),
-    }
-  } catch {
-    return { order: [], hidden: {}, deleted: {}, manual: [] }
-  }
-}
-
-function saveQuickLinkPrefs(prefs) {
-  localStorage.setItem(quickLinkPrefsKey, JSON.stringify(prefs))
-}
+const loadQuickLinkPrefs = loadLocalQuickLinkPrefs
 
 function migrateQuickLinkPrefsForContainers(prefs, links) {
   const aliases = new Map()
@@ -308,8 +294,40 @@ export function Overview({ onNavigate }) {
     setQuickLinkPrefs(prev => migrateQuickLinkPrefsForContainers(prev, links))
   }, [data?.quickLinks, data?.runningContainers])
 
+  // 服务端是快捷导航偏好的准绳：打开页面先拉服务端，服务端还没有时把
+  // 本地旧排序迁移上去；拉取完成前不回写，避免新浏览器用空缓存覆盖服务端。
+  const quickLinkServerReadyRef = useRef(false)
   useEffect(() => {
-    saveQuickLinkPrefs(quickLinkPrefs)
+    let cancelled = false
+    ;(async () => {
+      try {
+        const serverPrefs = await fetchServerQuickLinkPrefs()
+        if (cancelled) return
+        if (serverPrefs) {
+          // 服务端存过（哪怕是空的）就以服务端为准
+          setQuickLinkPrefs(serverPrefs)
+        } else {
+          const localPrefs = loadLocalQuickLinkPrefs()
+          if (!isEmptyQuickLinkPrefs(localPrefs)) {
+            await saveServerQuickLinkPrefs(localPrefs)
+          }
+        }
+      } catch {
+        // 服务端读不到时继续用本地缓存
+      } finally {
+        if (!cancelled) quickLinkServerReadyRef.current = true
+      }
+    })()
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => {
+    saveLocalQuickLinkPrefs(quickLinkPrefs)
+    if (!quickLinkServerReadyRef.current) return
+    const timer = setTimeout(() => {
+      saveServerQuickLinkPrefs(quickLinkPrefs).catch(() => {})
+    }, 600)
+    return () => clearTimeout(timer)
   }, [quickLinkPrefs])
 
   const restartContainer = async (id) => {

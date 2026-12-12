@@ -151,6 +151,8 @@ export const containerAPI = {
 
 export const overviewAPI = {
   getOverview: () => apiClient.get('/api/overview'),
+  getQuickLinks: () => apiClient.get('/api/overview/quick-links'),
+  saveQuickLinks: (prefs) => apiClient.post('/api/overview/quick-links', { prefs }),
 }
 
 export const composeAPI = {

@@ -138,6 +138,16 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: overview.OverviewHandler(serverCtx),
 			},
 			{
+				Method:  http.MethodGet,
+				Path:    "/overview/quick-links",
+				Handler: overview.GetQuickLinksHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/overview/quick-links",
+				Handler: overview.SaveQuickLinksHandler(serverCtx),
+			},
+			{
 				Method:  http.MethodPost,
 				Path:    "/container/:id/rename",
 				Handler: container.RenameHandler(serverCtx),
